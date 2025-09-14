@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GESTO-PORTFOLIO</title>
+    <link rel="icon" href="https://www.noecer.com/recursos_portfolio/gesto.png" type="image/x-icon">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js"></script>
+
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
+
+    <!-- DataTables Responsive CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.2.9/css/responsive.dataTables.min.css">
+
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+
+    <!-- DataTables Responsive JS -->
+    <script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
+
+
+
+    <style>
+        .navbar {
+            background-color: #C53678 !important;
+        }
+
+        .navbar a {
+            color: white !important;
+        }
+        
+        .navbar .dropdown-item {
+            color: black !important;
+        }
+
+        .table td {
+            border: 1px solid #dee2e6 !important;
+        }
+
+        .btn-purple {
+            background-color: white;
+            border-color: #563D7C;
+            color: #563D7C;
+        }
+
+        .btn-purple:hover {
+            background-color: #563D7C;
+            border-color: #563D7C;
+            color: white;
+        }
+
+        .btn-edit {
+            color: #30A58C;
+        }
+
+        .btn-edit:hover {
+            color: #008080;
+        }
+
+        .btn-delete {
+            color: #E65652;
+        }
+
+        .btn-delete:hover {
+            color: #CD4040;
+        }
+
+        #tab_projects thead th {
+            text-align: center;
+            background-color: #30A58C;
+            color: white;
+        }
+
+        #tab_projects tbody td {
+            height: 45px !important;
+        }
+        
+        table.dataTable{
+            border-collapse: collapse !important;
+            width: 100% !important;
+        }
+        /*ESTILOS PARA EL CHECKBOX*/
+        /* Estilo del label */
+        .custom-checkbox {
+          display: inline-flex;
+          align-items: center;
+          cursor: pointer;
+          user-select: none;
+          font-size: 16px;
+          gap: 8px;
+        }
+
+        /* Ocultar el checkbox original */
+        .custom-checkbox {
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            font-size: 16px;
+            gap: 8px;
+          }
+        #editHidden {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #555;
+            border-radius: 4px;
+            background-color: #fff;
+            position: relative;
+            transition: all 0.2s ease-in-out;
+          }
+          
+          .badge-pink{
+              background-color: #C53678;
+              color: white;
+          }
+
+    </style>
+</head>
+
+<body>
+    <!-- Incluir el header común -->
+    <div th:replace="layout/header :: header"></div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col pb-5">
+                <h3 class="h3 pt-3 pb-3">Proyectos</h3>
+                <span>Listado de los proyectos que he desarrollado a lo largo de mi carrera profesional, destacando mi experiencia y habilidades aplicadas en cada uno de ellos.</span>
+                <div class="pt-3 pb-3" style="text-align: right">
+                    <button class="btn btn-purple" data-toggle="modal" data-target="#modalProject">Añadir</button>
+                </div>
+                <table class="col-md-12" id="tab_projects" border="1">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>N°</th>
+                            <th>Título</th>
+                            <th>Subtítulo</th>
+                            <th>Descripción XS</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="text-center" th:each="project : ${projects}">
+                            <td th:text="${project.position}"></td>
+                            <td th:text="${project.title}"></td>
+                            <td th:text="${project.subtitle}"></td>
+                            <td th:text="${project.descriptionxs}"></td>
+                            <td th:text="${project.hidden == 1 ? 'VISIBLE' : 'OCULTO'}"></td>
+                            <td>
+                                <button class="btn bg-transparent btn-edit" th:data-id="${project.id}"
+                                    th:data-title="${project.title}" th:data-subtitle="${project.subtitle}"
+                                    th:data-descriptionxs="${project.descriptionxs}"
+                                    th:data-descriptionxl="${project.descriptionxl}"
+                                    th:data-position="${project.position}" th:data-image="${project.image}"
+                                    th:data-file="${project.file}" th:data-tools="${project.tools}"
+                                    th:data-link="${project.link}" th:data-company="${project.company}"
+                                    th:data-difficulty="${project.difficulty}" th:data-carousel="${project.carousel}"
+                                    th:data-hidden="${project.hidden}"
+                                    data-toggle="modal" data-target="#modalEditProject"><i
+                                        class="fa-solid fa-pen"></i></button>
+                                <a href="#" class="btn bg-transparent btn-delete" th:data-id="${project.id}"
+                                    data-toggle="modal" data-target="#modalDeleteProject"><i
+                                        class="fa-solid fa-trash"></i></a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal CREAR -->
+    <div class="modal fade" id="modalProject" tabindex="-1" role="dialog" aria-labelledby="modalProjectLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalProjectLabel">Nuevo PROYECTO</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form th:action="@{/newProject}" method="post">
+                    <div class="modal-body">
+                        <div class="form-group row">
+                            <div class="col-md-4">
+                                <label for="name">Título</label>
+                                <input type="text" class="form-control" id="title" name="title" />
+                            </div>
+                            <div class="col-md-6">
+                                <label for="name">Subtítulo</label>
+                                <input type="text" class="form-control" id="subtitle" name="subtitle" />
+                            </div>
+                            <div class="col-md-2">
+                                <label for="name">Dificultad</label>
+                                <input type="number" class="form-control" id="difficulty" name="difficulty" min="1" max="5" />
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-12">
+                                <label for="name">Descripción Corta</label>
+                                <textarea type="text" class="form-control" id="descriptionxs" name="descriptionxs"
+                                    rows="3"></textarea>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-12">
+                                <label for="name">Descripción Larga</label>
+                                <textarea type="text" class="form-control" id="descriptionxl" name="descriptionxl"
+                                    rows="6"></textarea>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-4">
+                                <label for="name">Posición/Orden</label>
+                                <input type="number" class="form-control" id="position" name="position" min="1"
+                                    max="100" />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="name">Carátula</label>
+                                <input type="text" class="form-control" id="image" name="image"
+                                    placeholder="imagen.jpg" />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="name">Carpeta de Imágenes</label>
+                                <input type="text" class="form-control" id="file" name="file" />
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-6">
+                                <label for="name">Empresa</label>
+                                <input type="text" class="form-control" id="company" name="company" />
+                            </div>
+                            <div class="col-md-6">
+                                <label for="name">Link</label>
+                                <input type="text" class="form-control" id="link" name="link" />
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-5">
+                                <label for="name">Herramientas</label>
+                                <input type="text" class="form-control" id="tools"
+                                       placeholder="Escribe la tecnología y presiona Enter" autocomplete="off" />
+                            </div>
+                            <div class="col-md-7">
+                                <label>Listado de Herramientas</label>
+                                <div id="tags-container-tools" class="form-control mb-2" style="min-height:45px"></div>
+                                <textarea class="form-control" id="toolsPreview" rows="2" hidden></textarea>
+                                <input type="hidden" id="toolsHidden" name="tools">
+                            </div>
+                            
+                            <div class="col-md-5">
+                                <label for="carousel">Imágenes</label>
+                                <input type="text" class="form-control" id="carouselInput"
+                                       placeholder="Escribe nombre.jpg y presiona Enter" autocomplete="off">
+                            </div>
+                            <div class="col-md-7">
+                                <label>Listado de imágenes</label>
+                                <div id="tags-container-images" class="form-control mb-2" style="min-height:45px"></div>
+                                <textarea class="form-control" id="carouselPreview" rows="2" hidden></textarea>
+                                <input type="hidden" id="carouselHidden" name="carousel">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                        <button type="submit" class="btn btn-purple">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal EDITAR -->
+    <div class="modal fade" id="modalEditProject" tabindex="-1" aria-labelledby="modalEditProjectLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalEditProjectLabel">Editar Proyecto</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form th:action="@{/editProject}" method="post">
+                    <div class="modal-body">
+                        <input type="hidden" id="editProjectId" name="id" />
+                        <div class="form-group row">
+                            <div class="col-md-4">
+                                <label for="name">Título</label>
+                                <input type="text" class="form-control" id="editTitle" name="title" />
+                            </div>
+                            <div class="col-md-6">
+                                <label for="name">Subtítulo</label>
+                                <input type="text" class="form-control" id="editSubtitle" name="subtitle" />
+                            </div>
+                            <div class="col-md-2">
+                                <label for="name">Dificultad</label>
+                                <input type="number" class="form-control" id="editDifficulty" name="difficulty" min="1" max="5" />
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-12">
+                                <label for="name">Descripción Corta</label>
+                                <textarea type="text" class="form-control" id="editDescriptionxs" name="descriptionxs"
+                                    rows="3"></textarea>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-12">
+                                <label for="name">Descripción Larga</label>
+                                <textarea type="text" class="form-control" id="editDescriptionxl" name="descriptionxl"
+                                    rows="6"></textarea>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-4">
+                                <label for="name">Posición/Orden</label>
+                                <input type="number" class="form-control" id="editPosition" name="position" min="1"
+                                    max="100" />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="name">Carátula</label>
+                                <input type="text" class="form-control" id="editImage" name="image"
+                                    placeholder="smart.jpg" />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="name">Carpeta de Imágenes</label>
+                                <input type="text" class="form-control" id="editFile" name="file" />
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-6">
+                                <label for="name">Empresa</label>
+                                <input type="text" class="form-control" id="editCompany" name="company" />
+                            </div>
+                            <div class="col-md-6">
+                                <label for="name">Link</label>
+                                <input type="text" class="form-control" id="editLink" name="link" />
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-5">
+                                <label for="name">Herramientas</label>
+                                <input type="text" class="form-control" id="editTools"
+                                    placeholder="Escribe la tecnología y presiona Enter" autocomplete="off" />
+                            </div>
+                            <div class="col-md-7">
+                                <label>Listado de Herramientas</label>
+                                <div id="tags-container-tools-edit" class="form-control mb-2" style="min-height:45px"></div>
+                                <textarea class="form-control" id="toolsPreviewEdit" rows="2" hidden></textarea>
+                                <input type="hidden" id="toolsHiddenEdit" name="tools">
+                            </div>
+                            <div class="col-md-5">
+                                <label for="name">Imágenes</label>
+                                <input type="text" class="form-control" id="editCarousel" 
+                                       placeholder="Escribe la tecnología y presiona Enter" autocomplete="off" />
+                            </div>
+                            <div class="col-md-7">
+                                <label>Listado de imágenes</label>
+                                <div id="tags-container-images-edit" class="form-control mb-2" style="min-height:45px"></div>
+                                <textarea class="form-control" id="carouselPreviewEdit" rows="2" hidden></textarea>
+                                <input type="hidden" id="carouselHiddenEdit" name="carousel">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="form-check">                             
+                              <label class="custom-checkbox">
+                                <input type="checkbox" id="editHidden" name="hidden"  value="1" />
+                                <input type="hidden" name="hidden" value="0" />
+                                <span class="checkmark"></span>
+                                Visible
+                              </label>
+                            </div>
+                         </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                        <button type="submit" class="btn btn-purple">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal ELIMINAR -->
+    <div class="modal fade" id="modalDeleteProject" tabindex="-1" aria-labelledby="modalEditTaskLabel"
+        aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalEditTaskLabel">Eliminar Proyecto</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form th:action="@{/deleteProject}" method="post">
+                    <div class="modal-body">
+                        <input type="hidden" id="projectId" name="id" />
+                        <p>¿Estás seguro de que quieres eliminar este proyecto?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                        <button type="submit" class="btn btn-purple">Eliminar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        $(document).ready(function () {
+            $('#tab_projects').DataTable({
+                responsive: true
+            });
+        });
+        let toolsGroup = [];
+        let imagesGroup = [];
+        // CREAR - IMÁGENES
+        const createTagsImages = setupTagInput(
+          document.getElementById('carouselInput'),
+          document.getElementById('tags-container-images'),
+          document.getElementById('carouselPreview'),
+          document.getElementById('carouselHidden'),
+          imagesGroup
+        );
+        //CREAR - TOOLS
+        const createTagsTools = setupTagInput(
+          document.getElementById('tools'),
+          document.getElementById('tags-container-tools'),
+          document.getElementById('toolsPreview'),
+          document.getElementById('toolsHidden'),
+          toolsGroup
+        );
+        
+        /*const input = document.getElementById('carouselInput');
+        const preview = document.getElementById('carouselPreview');
+        const hidden = document.getElementById('carouselHidden');
+        const container_images = document.getElementById('tags-container-images');*/
+    
+        function setupTagInput(input, container, preview, hidden, dataArray) {
+            
+            function updatePreview() {
+              const jsonValue = JSON.stringify(dataArray);
+              preview.value = jsonValue;
+              hidden.value = jsonValue;
+            }
+            
+            function renderTags() {
+                container.innerHTML = '';
+                dataArray.forEach((img, index) => {
+                    const tag = document.createElement('span');
+                    tag.className = 'badge badge-pink m-1';
+                    tag.innerHTML = `${img} <span class="ml-2 text-light" style="cursor:pointer;" data-index="${index}">&times;</span>`;
+                    container.appendChild(tag);
+                });
+                updatePreview();
+            };
+
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && input.value.trim() !== '') {
+                  e.preventDefault();
+                  dataArray.push(input.value.trim());
+                  input.value = '';
+                  renderTags();
+                }
+            });
+
+            container.addEventListener('click', function(e) {
+                if (e.target.dataset.index !== undefined) {
+                    dataArray.splice(e.target.dataset.index, 1);
+                    renderTags();
+                }
+            });
+            
+            // 👇 Devuelves un objeto con render para usar afuera
+            return {
+                render: renderTags
+            };
+        };
+        
+        //Herramientas
+        /*const container_tools = document.getElementById('tags-container-tools');
+        const inputT = document.getElementById('tools');
+        const previewT = document.getElementById('toolsPreview');
+        const hiddenT = document.getElementById('toolsHidden');
+        let tools = [];
+
+        function updatePreviewT() {
+            const jsonValueT = JSON.stringify(tools);
+            previewT.value = jsonValueT;
+            hiddenT.value = jsonValueT;
+        }
+
+        inputT.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && inputT.value.trim() !== '') {
+                e.preventDefault();
+                tools.push(inputT.value.trim());
+                inputT.value = '';
+                renderTagsT();
+            }
+        });
+        
+        function renderTagsT() {
+            container_tools.innerHTML = '';
+            tools.forEach((img, index) => {
+                const tagT = document.createElement('span');
+                tagT.className = 'badge badge-pink m-1';
+                tagT.innerHTML = `${img} <span class="ml-2 text-light" style="cursor:pointer;" data-index="${index}">&times;</span>`;
+                container_tools.appendChild(tagT);
+            });
+            updatePreviewT();
+        };
+
+        container_tools.addEventListener('click', function(e) {
+            if (e.target.dataset.index !== undefined) {
+                tools.splice(e.target.dataset.index, 1);
+                renderTagsT();
+            }
+        });*/
+
+        $('#modalEditProject').on('show.bs.modal', function(event){
+            const button = $(event.relatedTarget);
+            const id = button.data('id');
+            const title = button.data('title');
+            const subtitle = button.data('subtitle');
+            const descriptionxs = button.data('descriptionxs');
+            const descriptionxl = button.data('descriptionxl');
+            const position = button.data('position');
+            const image = button.data('image');
+            const file = button.data('file');
+            const tools = button.data('tools');
+            const link = button.data('link');
+            const company = button.data('company');
+            const difficulty = button.data('difficulty');
+            const carousel = button.data('carousel');
+            const hidden = button.data('hidden');
+            
+            if(typeof tools  === "string"){
+                try {
+                    toolsGroup = JSON.parse(tools.replace(/'/g, '"'));
+                }catch{
+                    toolsGroup = [];
+                }
+            }else{
+                toolsGroup = tools;
+            }
+            
+            if(typeof carousel === "string"){
+                try {
+                    imagesGroup = JSON.parse(carousel.replace(/'/g, '"'));
+                }catch{
+                    imagesGroup = [];
+                }
+            }else{
+                imagesGroup = carousel;
+            }
+            
+            // EDITAR - IMÁGENES
+            const editTagsImages = setupTagInput(
+              document.getElementById('editCarousel'),
+              document.getElementById('tags-container-images-edit'),
+              document.getElementById('carouselPreviewEdit'),
+              document.getElementById('carouselHiddenEdit'),
+              imagesGroup
+            );
+            //EDITAR - TOOLS
+            const editTagsTools = setupTagInput(
+              document.getElementById('editTools'),
+              document.getElementById('tags-container-tools-edit'),
+              document.getElementById('toolsPreviewEdit'),
+              document.getElementById('toolsHiddenEdit'),
+              toolsGroup
+            );
+    
+            // 👇 fuerza la carga inicial de los badge con lo que vino de BD
+            editTagsImages.render();
+            editTagsTools.render();
+            
+            $('#editHidden').prop('checked', hidden === 1 || hidden === '1');
+            $('#editProjectId').val(id);
+            $('#editTitle').val(title);
+            $('#editSubtitle').val(subtitle);
+            $('#editDescriptionxs').val(descriptionxs);
+            $('#editDescriptionxl').val(descriptionxl);
+            $('#editPosition').val(position);
+            $('#editImage').val(image);
+            $('#editFile').val(file);
+            /*$('#editTools').val(tools);*/
+            $('#editLink').val(link);
+            $('#editCompany').val(company);
+            $('#editDifficulty').val(difficulty);
+            /*$('#editCarousel').val(carousel);*/
+        });
+        
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.btn-delete').forEach(button => {
+                button.addEventListener('click', function () {
+                    const projectId = this.getAttribute('data-id');
+                    document.getElementById('projectId').value = projectId;
+                });
+            });
+        });
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GESTO-PORTFOLIO</title>
+    <link rel="icon" href="https://www.noecer.com/recursos_portfolio/gesto.ico" type="image/x-icon">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"/>
+       
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js"></script>
+
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
+
+    <!-- DataTables Responsive CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.2.9/css/responsive.dataTables.min.css">
+
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+
+    <!-- DataTables Responsive JS -->
+    <script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
+    
+    <style>
+        .navbar {
+            background-color: #C53678 !important;
+        }
+        .navbar a{
+            color: white !important;
+        }
+        .navbar .dropdown-item {
+            color: black !important;
+        }
+        .table td{
+            border: 1px solid #dee2e6 !important;
+        }
+        
+        .btn-purple{
+            background-color:white;
+            border-color:#563D7C;
+            color: #563D7C;
+        }
+        .btn-purple:hover{
+            background-color:#563D7C;
+            border-color:#563D7C;
+            color: white;
+        }
+        .btn-edit{
+            color: #30A58C;
+        }
+        .btn-edit:hover {
+            color: #008080;
+        }
+        .btn-delete{
+            color: #E65652;
+        }
+        .btn-delete:hover{
+            color: #CD4040;
+        }
+        #tab_skills thead th{
+            text-align: center;
+            background-color: #30A58C;
+            color: white;
+        }
+        
+        #tab_skills tbody td{
+            height: 45px !important;
+        }
+        
+        table.dataTable{
+            border-collapse: collapse !important;
+            width: 100% !important;
+        }
+        /*ESTILOS PARA EL CHECKBOX*/
+        /* Estilo del label */
+        .custom-checkbox {
+          display: inline-flex;
+          align-items: center;
+          cursor: pointer;
+          user-select: none;
+          font-size: 16px;
+          gap: 8px;
+        }
+
+        /* Ocultar el checkbox original */
+        .custom-checkbox {
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            font-size: 16px;
+            gap: 8px;
+          }
+        #editHidden {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #555;
+            border-radius: 4px;
+            background-color: #fff;
+            position: relative;
+            transition: all 0.2s ease-in-out;
+          }
+        
+    </style>
+</head>
+<body>
+    <!-- Incluir el header común -->
+    <div th:replace="layout/header :: header"></div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col pb-5">
+                <h3 class="h3 pt-3 pb-3">Habilidades</h3>
+                <span>Visualización de mis competencias clave, con barras de porcentaje que indican mi nivel de experiencia.</span>
+                <div class="pt-3 pb-3" style="text-align: right">
+                    <button class="btn btn-purple" data-toggle="modal" data-target="#modalSkill">Añadir</button>
+                </div>
+                <table class="col-md-12" id="tab_skills" border="1">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>N°</th>
+                            <th>Nombre</th>
+                            <th>Alias</th>
+                            <th>Porcentaje</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="text-center" th:each="skill : ${skills}">
+                            <td th:text="${skill.position}"></td>
+                            <td th:text="${skill.name}"></td>
+                            <td th:text="${skill.alias}"></td>
+                            <td th:text="${skill.percentage}"></td>
+                            <td th:text="${skill.hidden == 1 ? 'VISIBLE' : 'OCULTO'}"></td>
+                            <td>
+                                <button class="btn bg-transparent btn-edit"
+                                        th:data-id="${skill.id}"
+                                        th:data-name="${skill.name}"
+                                        th:data-alias="${skill.alias}"
+                                        th:data-percentage="${skill.percentage}"
+                                        th:data-position="${skill.position}"
+                                        th:data-hidden="${skill.hidden}"
+                                        data-toggle="modal" data-target="#modalEditSkill"><i class="fa-solid fa-pen"></i></button>
+                                <a href="#" class="btn bg-transparent btn-delete" 
+                                   th:data-id="${skill.id}" data-toggle="modal" data-target="#modalDeleteTask"><i class="fa-solid fa-trash"></i></a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal CREAR -->
+    <div class="modal fade" id="modalSkill" tabindex="-1" role="dialog" aria-labelledby="modalSkillLabel" aria-hidden="true">
+      <div class="modal-dialog" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="modalSkillLabel">Nueva Característica</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <form th:action="@{/newSkill}" method="post">
+            <div class="modal-body">
+              <div class="form-group row">
+                  <div class="col-md-12">
+                    <label for="name">Nombre</label>
+                    <input type="text" class="form-control" id="name" name="name" />
+                  </div>
+              </div>
+                <div class="form-group row">
+                  <div class="col-md-4">
+                      <label for="name">Alias</label>
+                      <input type="text" class="form-control" id="alias" name="alias" />
+                  </div>
+                  <div class="col-md-4">
+                    <label for="name">Porcentaje</label>
+                    <input type="number" class="form-control" id="percentage" name="percentage" min="10" max="100" />
+                  </div>
+                  <div class="col-md-4">
+                    <label for="name">Orden</label>
+                    <input type="number" class="form-control" id="position" name="position" min="1" max="100" />
+                  </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+              <button type="submit" class="btn btn-purple">Guardar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Modal EDITAR -->
+    <div class="modal fade" id="modalEditSkill" tabindex="-1" aria-labelledby="modalEditSkillLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="modalEditSkillLabel">Editar Característica</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+            <form th:action="@{/editSkill}" method="post">
+                <div class="modal-body">
+                    <input type="hidden" id="editSkillId" name="id" />
+                    <div class="form-group">
+                        <label for="editName" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="editName" name="name" />
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-4">
+                            <label for="name">Alias</label>
+                            <input type="text" class="form-control" id="editAlias" name="alias" />
+                        </div>
+                        <div class="col-md-4">
+                          <label for="name">Porcentaje</label>
+                          <input type="number" class="form-control" id="editPercentage" name="percentage" min="10" max="100" />
+                        </div>
+                        <div class="col-md-4">
+                          <label for="name">Orden</label>
+                          <input type="number" class="form-control" id="editPosition" name="position" min="1" max="100" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="form-check">                             
+                          <label class="custom-checkbox">
+                            <input type="checkbox" id="editHidden" name="hidden"  value="1" />
+                            <input type="hidden" name="hidden" value="0" />
+                            <span class="checkmark"></span>
+                            Visible
+                          </label>
+                        </div>
+                     </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                  <button type="submit" class="btn btn-purple">Guardar</button>
+                </div>
+            </form>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Modal ELIMINAR -->
+    <div class="modal fade" id="modalDeleteTask" tabindex="-1" aria-labelledby="modalEditTaskLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="modalEditTaskLabel">Eliminar Característica</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <form th:action="@{/deleteSkill}" method="post">
+            <div class="modal-body">
+                <input type="hidden" id="skillId" name="id" />
+                <p>¿Estás seguro de que quieres eliminar esta caracterítica?</p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+              <button type="submit" class="btn btn-purple">Eliminar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            $('#tab_skills').DataTable({
+                responsive: true
+            });
+        });
+        
+        $('#modalEditSkill').on('show.bs.modal', function (event) {
+            const button = $(event.relatedTarget);
+            const id = button.data('id');
+            const name = button.data('name');
+            const alias = button.data('alias');
+            const percentage = button.data('percentage');
+            const position = button.data('position');
+            const hidden = button.data('hidden');
+
+            $('#editHidden').prop('checked', hidden === 1 || hidden === '1');
+            $('#editSkillId').val(id);
+            $('#editName').val(name);
+            $('#editAlias').val(alias);
+            $('#editPercentage').val(percentage);
+            $('#editPosition').val(position);
+          
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.btn-delete').forEach(button => {
+                button.addEventListener('click', function() {
+                    const skillId = this.getAttribute('data-id');
+                    document.getElementById('skillId').value = skillId;
+                });
+            });
+        });
+    </script>
+</body>
+</html>

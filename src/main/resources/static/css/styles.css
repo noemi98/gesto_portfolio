@@ -1,0 +1,9 @@
+.navbar {
+    background-color: #C53678 !important;
+}
+.navbar a{
+    color: white !important;
+}
+.dropdown-item {
+    color: black !important;
+}
